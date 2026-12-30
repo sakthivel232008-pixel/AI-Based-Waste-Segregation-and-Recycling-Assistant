@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSort AI — Waste Segregation & Recycling Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">♻</div>
+      <div>
+        <div class="brand-title">EcoSort <span class="accent">AI</span></div>
+        <div class="brand-sub" data-i18n="brandSub">Smart Waste Segregation & Contamination Assistant</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <!-- Household / Institution Mode -->
+      <div class="segmented" role="group" aria-label="Mode">
+        <button id="modeHousehold" class="seg-btn active" data-mode="household">
+          <span data-i18n="modeHousehold">🏠 Household</span>
+        </button>
+        <button id="modeInstitution" class="seg-btn" data-mode="institution">
+          <span data-i18n="modeInstitution">🏢 Institution</span>
+        </button>
+      </div>
+
+      <!-- EN / தமிழ் Toggle -->
+      <div class="segmented" role="group" aria-label="Language">
+        <button id="langEn" class="seg-btn active" data-lang="en">EN</button>
+        <button id="langTa" class="seg-btn" data-lang="ta">தமிழ்</button>
+      </div>
+
+      <!-- Gemini API Key Status Pill -->
+      <button id="settingsBtn" class="api-pill" title="Configure Gemini API Key">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiPillText">Local AI</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="scanner" data-i18n="tabScanner">📸 Smart Scanner</button>
+    <button class="tab-btn" data-tab="analytics" data-i18n="tabAnalytics">📊 Audit Dashboard</button>
+    <button class="tab-btn" data-tab="models" data-i18n="tabModels">🧠 Dataset & Models</button>
+    <button class="tab-btn" data-tab="guide" data-i18n="tabGuide">📘 Bin Guide</button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: SMART SCANNER ==================== -->
+    <section id="tab-scanner" class="tab-panel active">
+      <div class="scanner-grid">
+        <!-- Left Column: Input + Results -->
+        <div class="scanner-main">
+          <!-- Upload & Camera Card -->
+          <div class="card upload-card">
+            <div class="card-head">
+              <div>
+                <h1 class="section-title" data-i18n="scanTitle">Scan Multiple Waste Items</h1>
+                <p class="muted" data-i18n="scanSubtitle">Detects multiple objects in one photo, checks for food/grease contamination, and recommends exact bin & cleanup steps.</p>
+              </div>
+              <div class="head-actions">
+                <button id="cameraToggleBtn" class="btn btn-secondary btn-sm" data-i18n="btnCamera">📷 Camera</button>
+              </div>
+            </div>
+
+            <!-- Live Camera Area (Hidden by default) -->
+            <div id="cameraBox" class="camera-box hidden">
+              <video id="cameraVideo" autoplay playsinline></video>
+              <div class="camera-actions">
+                <button id="captureBtn" class="btn btn-primary" data-i18n="btnCapture">📸 Capture & Analyze</button>
+                <button id="closeCameraBtn" class="btn btn-ghost" data-i18n="btnClose">Close</button>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="dropZone" class="drop-zone">
+              <input id="fileInput" type="file" accept="image/*" hidden />
+              <div class="drop-icon">📷</div>
+              <div class="drop-title" data-i18n="dropTitle">Drop a waste photo here or click to upload</div>
+              <div class="drop-sub" data-i18n="dropSub">Supports JPG, PNG, WEBP • Multi-object & food-contamination detection</div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="controls-row">
+              <label class="control-item">
+                <span data-i18n="confLabel">Sensitivity:</span>
+                <input id="confSlider" type="range" min="0.15" max="0.65" step="0.05" value="0.25" />
+                <strong id="confValue">0.25</strong>
+              </label>
+              <label class="control-item checkbox-label">
+                <input id="useGeminiToggle" type="checkbox" checked />
+                <span data-i18n="geminiToggle">Enable Gemini Vision check (when key is set)</span>
+              </label>
+              <button id="analyzeBtn" class="btn btn-primary" disabled data-i18n="btnAnalyze">⚡ Analyze Image</button>
+            </div>
+
+            <!-- Real Dataset Sample Strip -->
+            <div class="samples-wrap">
+              <div class="samples-label" data-i18n="samplesLabel">Try real multi-object test images from our dataset:</div>
+              <div id="samplesStrip" class="samples-strip"></div>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="loadingCard" class="card loading-card hidden">
+            <div class="spinner"></div>
+            <div class="loading-text" data-i18n="analyzing">Running multi-object YOLO detector & food-contamination analyzer…</div>
+          </div>
+
+          <!-- Results Area -->
+          <div id="resultsArea" class="hidden">
+            <!-- Food Contamination Global Alert Banner -->
+            <div id="contamBanner" class="alert-banner hidden">
+              <div class="alert-icon">⚠️</div>
+              <div class="alert-body">
+                <div class="alert-title" id="contamBannerTitle"></div>
+                <div class="alert-desc" id="contamBannerDesc"></div>
+              </div>
+              <button id="speakAlertBtn" class="btn btn-amber btn-sm" data-i18n="btnSpeak">🔊 Read Aloud</button>
+            </div>
+
+            <!-- Summary + Annotated Image Card -->
+            <div class="card result-hero-card">
+              <div class="result-top-bar">
+                <div>
+                  <span class="badge badge-engine" id="engineBadge"></span>
+                  <div class="result-summary" id="resultSummary"></div>
+                </div>
+                <button id="speakSummaryBtn" class="btn btn-secondary btn-sm" data-i18n="btnSpeakSummary">🔊 Speak Summary</button>
+              </div>
+
+              <div class="result-visual-grid">
+                <div class="annotated-wrap">
+                  <img id="annotatedImg" alt="Annotated waste detection" />
+                </div>
+                <div class="bin-groups-panel">
+                  <h3 data-i18n="binActionTitle">Where Each Item Goes</h3>
+                  <div id="binGroupsList" class="bin-groups-list"></div>
+                  <div class="impact-mini">
+                    <div>
+                      <span class="muted small" data-i18n="estWeight">Est. Weight</span>
+                      <div class="kpi-mini" id="resWeight">0 kg</div>
+                    </div>
+                    <div>
+                      <span class="muted small" data-i18n="estCo2">Est. CO₂e Saved*</span>
+                      <div class="kpi-mini green" id="resCo2">0 kg</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gemini Deep Vision Panel -->
+            <div id="geminiCard" class="card gemini-card"></div>
+
+            <!-- Detected Item Cards -->
+            <div class="items-section">
+              <h2 class="section-subtitle" data-i18n="itemsTitle">Detected Items & What To Do</h2>
+              <div id="itemsGrid" class="items-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Bilingual Voice Assistant -->
+        <aside class="voice-panel card">
+          <div class="voice-head">
+            <div>
+              <h2 data-i18n="voiceTitle">🎙️ Voice Assistant</h2>
+              <p class="muted small" data-i18n="voiceSubtitle">Speak or type in Tamil (தமிழ்) or English</p>
+            </div>
+            <label class="auto-speak-toggle" title="Auto-read assistant replies">
+              <input type="checkbox" id="autoSpeakToggle" checked />
+              <span class="small" data-i18n="autoSpeak">Auto Voice</span>
+            </label>
+          </div>
+
+          <!-- Voice Status Orb -->
+          <div class="mic-stage">
+            <button id="micBtn" class="mic-btn" aria-label="Start Voice Input">
+              <span class="mic-icon">🎤</span>
+            </button>
+            <div id="micStatus" class="mic-status" data-i18n="micReady">Tap mic to speak (EN / தமிழ்)</div>
+            <button id="stopAudioBtn" class="btn btn-ghost btn-xs hidden" data-i18n="btnStopVoice">⏹ Stop Voice</button>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div class="quick-chips" id="quickChips"></div>
+
+          <!-- Chat Thread -->
+          <div id="chatMessages" class="chat-messages"></div>
+
+          <!-- Chat Input -->
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Ask about any waste item..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="btnSend">Send</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: AUDIT DASHBOARD ==================== -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="card section-header-card">
+        <div>
+          <h1 class="section-title" data-i18n="dashTitle">Segregation & Contamination Dashboard</h1>
+          <p class="muted" data-i18n="dashSubtitle">Live statistics from your local SQLite scan history — zero mock data.</p>
+        </div>
+        <div class="head-actions">
+          <button id="refreshDashBtn" class="btn btn-secondary btn-sm" data-i18n="btnRefresh">↻ Refresh</button>
+          <a href="/api/export-csv" class="btn btn-primary btn-sm" download data-i18n="btnExportCsv">⬇ Export CSV Audit</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <h3 data-i18n="catBreakdown">Items Detected by Category</h3>
+          <div id="catChartBars" class="bar-chart"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="binBreakdown">Items by Disposal Bin</h3>
+          <div id="binChartBars" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="recentScans">Recent Scan Audit Log</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Time (UTC)</th>
+                <th>Image</th>
+                <th>Mode</th>
+                <th>Items</th>
+                <th>Recyclable</th>
+                <th>Organic</th>
+                <th>Contaminated</th>
+                <th>Engine</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+        <p class="muted small mt-12" id="analyticsDisclaimer"></p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DATASET & MODELS ==================== -->
+    <section id="tab-models" class="tab-panel">
+      <div class="card section-header-card">
+        <div>
+          <h1 class="section-title" data-i18n="modelsTitle">Dataset Provenance & Model Metrics</h1>
+          <p class="muted" data-i18n="modelsSubtitle">Every metric and chart below is computed directly from real downloaded data and actual training runs.</p>
+        </div>
+      </div>
+
+      <div id="datasetInfoCard" class="card"></div>
+      <div id="modelMetricsGrid" class="two-col-grid"></div>
+      <div id="plotsGallery" class="plots-gallery"></div>
+    </section>
+
+    <!-- ==================== TAB 4: BIN GUIDE ==================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card section-header-card">
+        <div>
+          <h1 class="section-title" data-i18n="guideTitle">Waste Segregation Guide (SWM Rules 2016)</h1>
+          <p class="muted" data-i18n="guideSubtitle">Color-coded disposal categories in English & Tamil, including food-contamination rules.</p>
+        </div>
+      </div>
+      <div id="binsLegendGrid" class="bins-legend-grid"></div>
+      <div id="guideItemsGrid" class="guide-items-grid"></div>
+    </section>
+  </main>
+
+  <!-- API Key Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🔑 Gemini API Key Setup</h2>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">EcoSort AI works <strong>100% offline</strong> with our local YOLO multi-object detector and MobileNetV3 contamination classifier. Adding a Gemini API key unlocks deep visual grease/residue inspection and full conversational Tamil & English AI answers.</p>
+
+        <div class="info-box">
+          <div class="info-title">Permanent Location (Recommended)</div>
+          <code id="envPathDisplay" class="code-block"></code>
+          <p class="small muted mt-8">Set <code>GEMINI_API_KEY=your_key_here</code> in that file (free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>) and restart the server.</p>
+        </div>
+
+        <label class="field-label">
+          <span>Optional: Paste key for this browser session only</span>
+          <input id="sessionKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button id="clearSessionKeyBtn" class="btn btn-ghost btn-sm">Clear Session Key</button>
+          <button id="saveSessionKeyBtn" class="btn btn-primary btn-sm">Save & Test</button>
+        </div>
+        <div id="apiTestStatus" class="small mt-8"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="ttsAudio" hidden></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>

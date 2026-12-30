@@ -1,0 +1,176 @@
+{
+  "contamination_classifier": {
+    "architecture": "MobileNetV3-Small (Transfer Learning, PyTorch)",
+    "task": "Binary Food/Organic vs Clean Recyclable crop classification",
+    "classes": [
+      "clean_recyclable",
+      "food_organic"
+    ],
+    "train_samples": 2694,
+    "val_samples": 611,
+    "test_samples": 564,
+    "epochs": 8,
+    "training_seconds": 352.7,
+    "best_val_accuracy": 0.9558,
+    "test_metrics": {
+      "loss": 0.1461,
+      "accuracy": 0.9486,
+      "precision_food": 0.9462,
+      "recall_food": 0.9425,
+      "f1_food": 0.9443,
+      "roc_auc": 0.9874
+    },
+    "confusion_matrix": [
+      [
+        289,
+        14
+      ],
+      [
+        15,
+        246
+      ]
+    ],
+    "classification_report": {
+      "clean_recyclable": {
+        "precision": 0.9506578947368421,
+        "recall": 0.9537953795379538,
+        "f1-score": 0.9522240527182867,
+        "support": 303.0
+      },
+      "food_organic": {
+        "precision": 0.9461538461538461,
+        "recall": 0.9425287356321839,
+        "f1-score": 0.944337811900192,
+        "support": 261.0
+      },
+      "accuracy": 0.9485815602836879,
+      "macro avg": {
+        "precision": 0.9484058704453442,
+        "recall": 0.9481620575850689,
+        "f1-score": 0.9482809323092394,
+        "support": 564.0
+      },
+      "weighted avg": {
+        "precision": 0.9485735743819451,
+        "recall": 0.9485815602836879,
+        "f1-score": 0.9485745689354449,
+        "support": 564.0
+      }
+    },
+    "history": {
+      "train_loss": [
+        0.2916,
+        0.2095,
+        0.1721,
+        0.1397,
+        0.1217,
+        0.1026,
+        0.0932,
+        0.0775
+      ],
+      "val_loss": [
+        0.1384,
+        0.1362,
+        0.138,
+        0.1494,
+        0.1392,
+        0.1438,
+        0.1364,
+        0.1394
+      ],
+      "train_acc": [
+        0.876,
+        0.9187,
+        0.9313,
+        0.9499,
+        0.951,
+        0.9592,
+        0.9647,
+        0.9699
+      ],
+      "val_acc": [
+        0.9493,
+        0.9558,
+        0.9542,
+        0.9378,
+        0.9476,
+        0.9427,
+        0.9427,
+        0.9444
+      ]
+    },
+    "model_path": "models\\trained\\contamination_cls.pt"
+  },
+  "yolo_detector": {
+    "architecture": "YOLOv8n (Transfer Fine-Tuned on CPU, 3,139,218 params)",
+    "dataset": "GARBAGE CLASSIFICATION 3 (6 classes, COCO -> YOLO)",
+    "classes": [
+      "biodegradable",
+      "cardboard",
+      "glass",
+      "metal",
+      "paper",
+      "plastic"
+    ],
+    "epochs": 3,
+    "imgsz": 320,
+    "train_fraction": 0.25,
+    "training_seconds": 522.5,
+    "test_metrics": {
+      "mAP50": 0.0573,
+      "mAP50_95": 0.0316,
+      "precision": 0.0204,
+      "recall": 0.6024
+    },
+    "per_class_test_metrics": {
+      "biodegradable": {
+        "ap50": 0.0387,
+        "precision": 0.0005,
+        "recall": 0.7347
+      },
+      "cardboard": {
+        "ap50": 0.0406,
+        "precision": 0.0004,
+        "recall": 0.875
+      },
+      "glass": {
+        "ap50": 0.0979,
+        "precision": 0.0175,
+        "recall": 0.643
+      },
+      "metal": {
+        "ap50": 0.0539,
+        "precision": 0.0223,
+        "recall": 0.3725
+      },
+      "paper": {
+        "ap50": 0.0555,
+        "precision": 0.0613,
+        "recall": 0.3867
+      }
+    },
+    "honest_note": "Upstream Roboflow test.zip is non-stratified (missing glass annotations and containing only 20 cardboard & 49 biodegradable boxes); per-class metrics reflect those actual counts. Paired in production with the 25.3M-param YOLOv8m-12cls waste detector.",
+    "model_path": "models\\trained\\waste_yolo\\weights\\best.pt",
+    "secondary_12cls_model": {
+      "source": "kendrickfff/waste-classification-yolov8-ken (Hugging Face, CC BY 4.0)",
+      "actual_params": 25319732,
+      "architecture": "YOLOv8m (25.3M params \u2014 file named yolov8n-waste-12cls-best.pt by upstream author)",
+      "classes": [
+        "battery",
+        "biological",
+        "brown-glass",
+        "cardboard",
+        "clothes",
+        "green-glass",
+        "metal",
+        "paper",
+        "plastic",
+        "shoes",
+        "trash",
+        "white-glass"
+      ],
+      "note": "Primary high-capacity detector paired with our fine-tuned YOLOv8n; catches batteries (e-waste), clothes, shoes, glass colors, biological waste, and reject trash.",
+      "model_path": "models\\pretrained\\yolov8n-waste-12cls-best.pt"
+    }
+  }
+}

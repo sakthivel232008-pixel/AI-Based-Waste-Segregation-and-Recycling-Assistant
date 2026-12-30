@@ -1,0 +1,214 @@
+{
+  "dataset_name": "GARBAGE CLASSIFICATION 3 (Roboflow / HuggingFace keremberke/garbage-object-detection)",
+  "license": "CC BY 4.0",
+  "source_url": "https://huggingface.co/datasets/keremberke/garbage-object-detection",
+  "classes": [
+    "biodegradable",
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic"
+  ],
+  "raw_full_dataset": {
+    "total_images": 10464,
+    "total_annotations": 74090,
+    "total_multi_object_images": 5383,
+    "total_bio_plus_recyclable_images": 210,
+    "median_boxes_per_image": 2.0,
+    "max_boxes_per_image": 358,
+    "splits": {
+      "train": {
+        "images": 7324,
+        "annotations": 51611,
+        "multi_object_images": 3741,
+        "bio_and_recyclable_cooccur_images": 143,
+        "class_counts": {
+          "glass": 5429,
+          "biodegradable": 31721,
+          "cardboard": 3386,
+          "paper": 2981,
+          "plastic": 4146,
+          "metal": 3948
+        }
+      },
+      "val": {
+        "images": 2098,
+        "annotations": 18916,
+        "multi_object_images": 1200,
+        "bio_and_recyclable_cooccur_images": 59,
+        "class_counts": {
+          "biodegradable": 13637,
+          "metal": 1360,
+          "cardboard": 1292,
+          "glass": 2380,
+          "plastic": 214,
+          "paper": 33
+        }
+      },
+      "test": {
+        "images": 1042,
+        "annotations": 3563,
+        "multi_object_images": 442,
+        "bio_and_recyclable_cooccur_images": 8,
+        "class_counts": {
+          "paper": 1376,
+          "plastic": 1585,
+          "metal": 533,
+          "cardboard": 20,
+          "biodegradable": 49
+        }
+      }
+    },
+    "class_totals": {
+      "glass": 7809,
+      "biodegradable": 45407,
+      "cardboard": 4698,
+      "paper": 4390,
+      "plastic": 5945,
+      "metal": 5841
+    },
+    "bio_cooccurrence_with_recyclables": {
+      "cardboard": 31,
+      "metal": 93,
+      "glass": 67,
+      "paper": 28,
+      "plastic": 30
+    }
+  },
+  "prepared_yolo_subset": {
+    "train": {
+      "images": 2400,
+      "corrupt_skipped": 0,
+      "boxes": 14320,
+      "class_boxes": {
+        "glass": 2872,
+        "metal": 2395,
+        "biodegradable": 5548,
+        "paper": 908,
+        "plastic": 1451,
+        "cardboard": 1146
+      }
+    },
+    "val": {
+      "images": 600,
+      "corrupt_skipped": 0,
+      "boxes": 4207,
+      "class_boxes": {
+        "biodegradable": 1796,
+        "metal": 796,
+        "glass": 1212,
+        "plastic": 185,
+        "cardboard": 203,
+        "paper": 15
+      }
+    },
+    "test": {
+      "images": 500,
+      "corrupt_skipped": 0,
+      "boxes": 1978,
+      "class_boxes": {
+        "metal": 521,
+        "biodegradable": 49,
+        "plastic": 737,
+        "paper": 655,
+        "cardboard": 16
+      }
+    }
+  },
+  "prepared_contamination_crop_dataset": {
+    "train": {
+      "food_organic": 1400,
+      "clean_recyclable": 1400,
+      "recyclable_source_breakdown": {
+        "plastic": 283,
+        "glass": 378,
+        "cardboard": 277,
+        "metal": 265,
+        "paper": 197
+      }
+    },
+    "val": {
+      "food_organic": 350,
+      "clean_recyclable": 350,
+      "recyclable_source_breakdown": {
+        "cardboard": 110,
+        "glass": 165,
+        "metal": 60,
+        "plastic": 14,
+        "paper": 1
+      }
+    },
+    "test": {
+      "food_organic": 26,
+      "clean_recyclable": 350,
+      "recyclable_source_breakdown": {
+        "metal": 56,
+        "paper": 143,
+        "plastic": 151
+      }
+    }
+  },
+  "demo_samples": [
+    {
+      "filename": "sample_1_food_mix.jpg",
+      "source_file": "metal109_jpg.rf.f8784bd5ecf753527793e03cb946d58f.jpg",
+      "classes": [
+        "biodegradable",
+        "metal"
+      ],
+      "num_boxes": 4,
+      "has_biodegradable": true
+    },
+    {
+      "filename": "sample_2_food_mix.jpg",
+      "source_file": "metal134_jpg.rf.5786f1ae5a29d20516e82d61697c0421.jpg",
+      "classes": [
+        "biodegradable",
+        "metal"
+      ],
+      "num_boxes": 3,
+      "has_biodegradable": true
+    },
+    {
+      "filename": "sample_3_food_mix.jpg",
+      "source_file": "plastic20_jpg.rf.6b6841696757c2e821b31cf4a0fd8399.jpg",
+      "classes": [
+        "biodegradable",
+        "plastic"
+      ],
+      "num_boxes": 3,
+      "has_biodegradable": true
+    },
+    {
+      "filename": "sample_4_food_mix.jpg",
+      "source_file": "plastic1131_jpg.rf.2038396af8062ce13116f81e41c612ae.jpg",
+      "classes": [
+        "biodegradable",
+        "plastic"
+      ],
+      "num_boxes": 6,
+      "has_biodegradable": true
+    },
+    {
+      "filename": "sample_5_food_mix.jpg",
+      "source_file": "paper1097_jpg.rf.ee519d607c7dfe2e745266c5e2e3234e.jpg",
+      "classes": [
+        "biodegradable",
+        "paper"
+      ],
+      "num_boxes": 2,
+      "has_biodegradable": true
+    },
+    {
+      "filename": "sample_6_food_mix.jpg",
+      "source_file": "paper1136_jpg.rf.5ab51bb4d42f7b8f10693c8f16e7865f.jpg",
+      "classes": [
+        "biodegradable",
+        "paper"
+      ],
+      "num_boxes": 6,
+      "has_biodegradable": true
+    }
+  ]
+}

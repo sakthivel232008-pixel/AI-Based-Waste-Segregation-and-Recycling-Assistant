@@ -1,0 +1,37 @@
+# Secrets — NEVER commit API keys!
+.env
+.env.local
+*.key
+
+# Local Python dependencies & caches
+.pydeps/
+.venv/
+venv/
+.cache/
+.pip_tmp/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime SQLite database
+data/app.db
+data/app.db-shm
+data/app.db-wal
+
+# Large raw & prepared datasets (reproducible via scripts/01_prepare_dataset.py;
+# train.zip exceeds GitHub's 100 MB single-file limit)
+data/raw/
+data/yolo_dataset/
+data/contamination_dataset/
+
+# Duplicate checkpoint & bulky batch debug previews
+models/trained/waste_yolo/weights/last.pt
+models/trained/waste_yolo/train_batch*.jpg
+models/trained/waste_yolo/val_batch*.jpg
+data/reports/yolo_test_eval/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
